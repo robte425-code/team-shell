@@ -116,7 +116,9 @@ export const MIDNIGHT_SCHEME = "midnight";
 /**
  * Midnight & gold for every app: a navy page, green title bars with gold text, the current tab
  * in navy and gold with a red-and-gold ribbon under the header, and light text for what sits
- * straight on the page. Every rule starts with `body` so it outranks the Tailwind utilities.
+ * straight on the page. Every rule starts with `body` so it outranks the Tailwind utilities, and
+ * the colors are !important so they win over the scheme's variables in <body style> and over
+ * the apps' page-background classes (.theme-page).
  *
  * The shared pieces carry hook classes (team-shell-header, team-page-title, team-card, team-tab
  * ...). Apps mark their own words that sit on the page with team-on-page (white),
@@ -127,12 +129,13 @@ export const MIDNIGHT_SCHEME = "midnight";
  */
 export const MIDNIGHT_CSS = `
 body {
-  --page-from: #15244b; --page-via: #15244b; --page-to: #15244b;
-  --title-bg: #1e4d3a; --title-border: #b3262e; --title-text: #f3e2a9;
-  --group-bg: #f6ebcb; --group-border: #ead9a8; --group-text: #7a4a12;
-  --ticker-bg: #f6ebcb; --ticker-border: #e5cf8f; --ticker-text: #5a2410; --ticker-dot: #b3262e; --ticker-hover: #eedcae;
-  background-color: #15244b;
-  background-image: none;
+  --page-from: #15244b !important; --page-via: #15244b !important; --page-to: #15244b !important;
+  --title-bg: #1e4d3a !important; --title-border: #b3262e !important; --title-text: #f3e2a9 !important;
+  --group-bg: #f6ebcb !important; --group-border: #ead9a8 !important; --group-text: #7a4a12 !important;
+  --ticker-bg: #f6ebcb !important; --ticker-border: #e5cf8f !important; --ticker-text: #5a2410 !important;
+  --ticker-dot: #b3262e !important; --ticker-hover: #eedcae !important;
+  background-color: #15244b !important;
+  background-image: none !important;
 }
 body .team-shell-header { box-shadow: 0 1px 0 #d9b45a, 0 7px 0 #b3262e, 0 8px 0 #d9b45a; }
 body nav[aria-label="TEAM apps"] a[aria-current="page"],
@@ -153,6 +156,9 @@ body .team-tab.team-tab-selected:not(.team-card *, .bg-white *) { border-color: 
 body .team-on-page :focus-visible,
 body .team-tab:focus-visible { --tw-ring-color: #f3e2a9; --tw-ring-offset-color: #15244b; }
 `.trim();
+
+/** The id to give the <style> element holding schemeCss(), so a page can find or switch it off. */
+export const SCHEME_STYLE_ID = "team-scheme-css";
 
 /** Extra CSS a scheme needs beyond its colors (only Midnight & gold has any), or "". */
 export function schemeCss(theme: string | null | undefined): string {

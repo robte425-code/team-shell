@@ -47,6 +47,7 @@ const answer = (body: unknown): FakeResponse => ({ ok: true, status: 200, json: 
   assert.equal(schemeCss("sage"), "");
   assert.equal(schemeCss(null), "");
   assert.ok(!/<\/?style/i.test(MIDNIGHT_CSS), "safe to put inside a <style> element");
+  assert.match(MIDNIGHT_CSS, /--page-from: #15244b !important/, "beats the scheme colors in <body style>");
   for (const line of MIDNIGHT_CSS.split("\n").filter((l) => /\{/.test(l))) {
     for (const selector of line.split("{")[0].split(/,(?![^(]*\))/)) {
       if (selector.trim()) assert.match(selector.trim(), /^body\b/, `every rule starts with body: ${selector}`);
