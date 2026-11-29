@@ -121,9 +121,10 @@ export const MIDNIGHT_SCHEME = "midnight";
  * the apps' page-background classes (.theme-page).
  *
  * The shared pieces carry hook classes (team-shell-header, team-page-title, team-card, team-tab,
- * team-button-primary (gold on the page), team-button-ghost ...). Apps mark their own words that sit on the page with team-on-page (white),
- * team-on-page-muted, team-on-page-accent (gold) or team-on-page-link. Text inside a white
- * panel (.team-card, .bg-white) keeps its usual colors.
+ * team-button-primary (gold on the page), team-button-ghost ...). Apps mark their own words that
+ * sit on the page with team-on-page (white), team-on-page-muted, team-on-page-accent (gold) or
+ * team-on-page-link. Text inside a white panel (.team-card, .bg-white) keeps its usual colors.
+ * Every .team-card turns cream, so a card the app tints itself needs its own Midnight rule.
  *
  * Only add this while the scheme is on (schemeCss), so the other schemes never see it.
  */

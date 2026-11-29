@@ -147,7 +147,9 @@ const { theme, vars } = await sharedAppearance({ revalidate: 60 });
 const extra = schemeCss(theme);
 ```
 
-With Midnight & gold, words that sit straight on the navy page need a hook class: `team-on-page` (white), `team-on-page-muted`, `team-on-page-accent` (gold) or `team-on-page-link`. `PageHeader`, `Tabs`, `TabLinks`, `Card` and the header already carry theirs. Inside a white panel (`.team-card`, `.bg-white`) the hooks do nothing.
+Give the `<style>` element the id `SCHEME_STYLE_ID` ("team-scheme-css"); static pages get `TeamShell.schemeCss` and `TeamShell.SCHEME_STYLE_ID` from the browser script.
+
+With Midnight & gold, words that sit straight on the navy page need a hook class: `team-on-page` (white), `team-on-page-muted`, `team-on-page-accent` (gold) or `team-on-page-link`. `PageHeader`, `Tabs`, `TabLinks`, `Card` (and the `card` class), `buttonClass` / `buttonVariants` (`team-button-primary` turns gold on the page, `team-button-ghost` pale) and the header already carry theirs. Inside a white panel (`.team-card`, `.bg-white`) the hooks do nothing. Every `.team-card` turns cream, so a card you tint yourself (e.g. `cx(card, "bg-red-50")`) needs its own rule under `body[data-team-scheme="midnight"]`.
 
 ## Circle colors
 

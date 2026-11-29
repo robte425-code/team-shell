@@ -4,7 +4,7 @@
  * Built by `npm run build:script` into dist/team-shell.js (IIFE, React bundled, the CSS from
  * styles/team-shell.css injected). Loading it sets:
  *
- *   window.TeamShell = { mount, refreshPayrollNavBadge, loadAvatarColors, avatarColorFor, schemeCss }
+ *   window.TeamShell = { mount, refreshPayrollNavBadge, loadAvatarColors, avatarColorFor, schemeCss, SCHEME_STYLE_ID }
  *
  * loadAvatarColors() resolves once everyone's circle colors are in (see ../avatar-colors);
  * avatarColorFor(email) then gives a person's "#rrggbb", or null. Pages use them to color their
@@ -22,7 +22,7 @@ import { TeamHeader } from "../components/TeamHeader";
 import type { ViewAsChange } from "../components/ViewAsDropdown";
 import type { ImpersonationStatus, ViewAsUser } from "../impersonation/constants";
 import { payrollAdminSections, payrollUserNav, teamUrls } from "../nav-config";
-import { schemeCss } from "../appearance";
+import { SCHEME_STYLE_ID, schemeCss } from "../appearance";
 
 /** Replaced at build time with the contents of styles/team-shell.css. */
 declare const __TEAM_SHELL_CSS__: string;
@@ -378,6 +378,7 @@ function mount(options: MountOptions = {}): ShellController | null {
   refreshPayrollNavBadge,
   loadAvatarColors,
   avatarColorFor,
-  // Static pages add schemeCss(theme) as a <style> for Midnight & gold ("" otherwise).
+  // Static pages add schemeCss(theme) as <style id={SCHEME_STYLE_ID}> for Midnight & gold ("" otherwise).
   schemeCss,
+  SCHEME_STYLE_ID,
 };
