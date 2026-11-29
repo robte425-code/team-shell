@@ -94,7 +94,7 @@ Install the package as above (no build step: the built file is committed), copy 
 | `@team/shell/avatar-colors` | Browser side of circle colors: `useAvatarColor(email)`, `loadAvatarColors()`, `avatarColorFor(email)`, `setAvatarColor()` (also exported from `@team/shell/ui`) |
 | `@team/shell/team-sign-in-server` | Server-side one sign-in for all apps: sign-out record with HR, ending sessions signed out elsewhere, Microsoft sign-out URL (see below) |
 | `@team/shell/emergency-sign-in-server` | Server-side emergency sign-in against HR: on/off, send a code, check a code (see below) |
-| `@team/shell/appearance` | Server-side `sharedColorScheme()`: the color scheme chosen in Updates, as CSS variables (see below) |
+| `@team/shell/appearance` | Server-side `sharedAppearance()` / `sharedColorScheme()`: the color scheme chosen in Updates, and `schemeCss()` for Midnight & gold (see below) |
 | `@team/shell/styles/team-shell.css` | Header styles (plain class names) |
 | `@team/shell/dist/team-shell.js` | Prebuilt browser script for static pages (see above) |
 
@@ -139,7 +139,17 @@ const allowed = isAllowedDomain(email) || (await isActiveStaffEmail(email)) === 
 import { sharedColorScheme } from "@team/shell/appearance";
 const scheme = await sharedColorScheme({ revalidate: 60 }); // App Router: Next's data cache
 const scheme = await sharedColorScheme();                   // Pages Router / elsewhere: kept in memory for a minute
+
+// The scheme's id too, for schemes that need more than colors. Midnight & gold turns every page
+// navy: add schemeCss(theme) as a <style> while it's on ("" for every other scheme).
+import { schemeCss, sharedAppearance } from "@team/shell/appearance";
+const { theme, vars } = await sharedAppearance({ revalidate: 60 });
+const extra = schemeCss(theme);
 ```
+
+Give the `<style>` element the id `SCHEME_STYLE_ID` ("team-scheme-css"); static pages get `TeamShell.schemeCss` and `TeamShell.SCHEME_STYLE_ID` from the browser script.
+
+With Midnight & gold, words that sit straight on the navy page need a hook class: `team-on-page` (white), `team-on-page-muted`, `team-on-page-accent` (gold) or `team-on-page-link`. `PageHeader`, `Tabs`, `TabLinks`, `Card` (and the `card` class), `buttonClass` / `buttonVariants` (`team-button-primary` turns gold on the page, `team-button-ghost` pale) and the header already carry theirs. Inside a white panel (`.team-card`, `.bg-white`) the hooks do nothing. Every `.team-card` turns cream, so a card you tint yourself (e.g. `cx(card, "bg-red-50")`) needs its own rule under `body[data-team-scheme="midnight"]`.
 
 ## Circle colors
 

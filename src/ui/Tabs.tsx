@@ -7,9 +7,9 @@ export type TabItem<T extends string> = { value: T; label: ReactNode; count?: nu
 
 const tabClass = (selected: boolean) =>
   cx(
-    "relative -mb-px inline-flex h-10 items-center gap-2 whitespace-nowrap border-b-2 px-1 text-sm font-semibold transition-colors",
+    "team-tab relative -mb-px inline-flex h-10 items-center gap-2 whitespace-nowrap border-b-2 px-1 text-sm font-semibold transition-colors",
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 rounded-t-sm",
-    selected ? "border-stone-900 text-stone-900" : "border-transparent text-stone-500 hover:text-stone-800"
+    selected ? "team-tab-selected border-stone-900 text-stone-900" : "border-transparent text-stone-500 hover:text-stone-800"
   );
 
 function Count({ n, selected }: { n?: number; selected: boolean }) {
@@ -66,7 +66,7 @@ export function Tabs<T extends string>({
       role="tablist"
       aria-label={label}
       onKeyDown={onKeyDown}
-      className={cx("flex gap-6 overflow-x-auto border-b border-stone-200", className)}
+      className={cx("team-tabs flex gap-6 overflow-x-auto border-b border-stone-200", className)}
     >
       {items.map((t) => {
         const selected = t.value === value;
@@ -110,7 +110,7 @@ export function TabLinks({
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const Link = LinkComponent as any;
   return (
-    <nav aria-label={label} className={cx("flex gap-6 overflow-x-auto border-b border-stone-200", className)}>
+    <nav aria-label={label} className={cx("team-tabs flex gap-6 overflow-x-auto border-b border-stone-200", className)}>
       {items.map((t) => (
         <Link key={t.href} href={t.href} aria-current={t.current ? "page" : undefined} className={tabClass(t.current)}>
           {t.label}
