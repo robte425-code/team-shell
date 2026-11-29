@@ -435,7 +435,7 @@ export function TeamHeader({
   return (
     <>
       {banner}
-      <header className={cx(c.header, sticky && c.sticky)}>
+      <header className={cx("team-shell-header", c.header, sticky && c.sticky)}>
         <div className={c.bar}>
           <HomeLink href={homeHref} className={c.logo}>
             {/* eslint-disable-next-line @next/next/no-img-element */}

@@ -120,9 +120,9 @@ export function PageHeader({
   return (
     <div className={cx("flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between", className)}>
       <div className="min-w-0">
-        {eyebrow ? <p className="mb-1 text-sm font-semibold text-stone-500">{eyebrow}</p> : null}
-        <h1 className="text-2xl font-bold leading-tight tracking-[-0.02em] text-stone-900 sm:text-[28px]">{title}</h1>
-        {description ? <div className="mt-1.5 text-[15px] text-stone-600">{description}</div> : null}
+        {eyebrow ? <p className="team-page-eyebrow mb-1 text-sm font-semibold text-stone-500">{eyebrow}</p> : null}
+        <h1 className="team-page-title text-2xl font-bold leading-tight tracking-[-0.02em] text-stone-900 sm:text-[28px]">{title}</h1>
+        {description ? <div className="team-page-description mt-1.5 text-[15px] text-stone-600">{description}</div> : null}
       </div>
       {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
     </div>

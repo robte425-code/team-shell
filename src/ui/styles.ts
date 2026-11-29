@@ -64,7 +64,7 @@ export const label = "block text-sm font-semibold text-stone-800";
 export const hint = "text-[13px] text-stone-500";
 export const errorText = "text-[13px] font-medium text-red-700";
 
-export const card = "rounded-[14px] border border-stone-200 bg-white";
+export const card = "team-card rounded-[14px] border border-stone-200 bg-white";
 export const cardHeader = "flex items-center gap-3 border-b border-stone-100 px-5 py-3.5";
 export const cardTitle = "text-base font-semibold text-stone-900";
 
