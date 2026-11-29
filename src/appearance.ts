@@ -120,8 +120,8 @@ export const MIDNIGHT_SCHEME = "midnight";
  * the colors are !important so they win over the scheme's variables in <body style> and over
  * the apps' page-background classes (.theme-page).
  *
- * The shared pieces carry hook classes (team-shell-header, team-page-title, team-card, team-tab
- * ...). Apps mark their own words that sit on the page with team-on-page (white),
+ * The shared pieces carry hook classes (team-shell-header, team-page-title, team-card, team-tab,
+ * team-button-primary (gold on the page), team-button-ghost ...). Apps mark their own words that sit on the page with team-on-page (white),
  * team-on-page-muted, team-on-page-accent (gold) or team-on-page-link. Text inside a white
  * panel (.team-card, .bg-white) keeps its usual colors.
  *
@@ -153,6 +153,12 @@ body .team-tabs:not(.team-card *, .bg-white *) { border-color: rgba(201, 211, 23
 body .team-tab:not(.team-card *, .bg-white *) { color: #c9d3ea; }
 body .team-tab:not(.team-card *, .bg-white *):hover { color: #ffffff; }
 body .team-tab.team-tab-selected:not(.team-card *, .bg-white *) { border-color: #e3be62; color: #f3e2a9; }
+body .team-button-primary:not(.team-card *, .bg-white *) { border-color: #e3be62; background-color: #e3be62; color: #15244b; }
+body .team-button-primary:not(.team-card *, .bg-white *):hover { border-color: #ebcd80; background-color: #ebcd80; }
+body .team-button-ghost:not(.team-card *, .bg-white *) { color: #c9d3ea; }
+body .team-button-ghost:not(.team-card *, .bg-white *):hover { background-color: rgba(255, 255, 255, 0.08); color: #ffffff; }
+body .team-button-primary:focus-visible:not(.team-card *, .bg-white *),
+body .team-button-ghost:focus-visible:not(.team-card *, .bg-white *),
 body .team-on-page :focus-visible,
 body .team-tab:focus-visible { --tw-ring-color: #f3e2a9; --tw-ring-offset-color: #15244b; }
 `.trim();

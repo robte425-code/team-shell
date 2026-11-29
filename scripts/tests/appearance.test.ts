@@ -8,6 +8,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { MIDNIGHT_CSS, schemeCss, sharedAppearance, sharedColorScheme } from "../../src/appearance";
 import { Card, PageHeader } from "../../src/ui/basics";
 import { TabLinks } from "../../src/ui/Tabs";
+import { buttonVariants } from "../../src/ui/styles";
 
 type FakeResponse = { ok: boolean; status: number; json: () => Promise<unknown> };
 let respond: () => FakeResponse = () => ({ ok: false, status: 500, json: async () => null });
@@ -67,7 +68,9 @@ const answer = (body: unknown): FakeResponse => ({ ok: true, status: 200, json: 
   for (const hook of ["team-page-title", "team-page-description", "team-page-eyebrow", "team-card", "team-tabs", "team-tab ", "team-tab-selected"]) {
     assert.ok(html.includes(hook), `${hook} is on the shared pieces`);
   }
-  console.log("  ok  page titles, cards and tabs carry the hook classes the styles use");
+  assert.match(buttonVariants.primary, /team-button-primary/);
+  assert.match(buttonVariants.ghost, /team-button-ghost/);
+  console.log("  ok  page titles, cards, tabs and buttons carry the hook classes the styles use");
   console.log("Appearance checks passed");
 })().catch((error) => {
   console.error(error);

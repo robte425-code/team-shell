@@ -26,11 +26,11 @@ const buttonBase =
   "disabled:cursor-not-allowed disabled:opacity-60";
 
 export const buttonVariants: Record<ButtonVariant, string> = {
-  primary: "border-stone-900 bg-stone-900 text-white hover:border-stone-800 hover:bg-stone-800",
+  primary: "team-button-primary border-stone-900 bg-stone-900 text-white hover:border-stone-800 hover:bg-stone-800",
   secondary: "border-stone-300 bg-white text-stone-900 hover:bg-stone-50",
   danger: "border-red-200 bg-white text-red-700 hover:border-red-300 hover:bg-red-50",
   dangerSolid: "border-red-700 bg-red-700 text-white hover:border-red-800 hover:bg-red-800",
-  ghost: "border-transparent bg-transparent text-stone-700 hover:bg-stone-100 hover:text-stone-900",
+  ghost: "team-button-ghost border-transparent bg-transparent text-stone-700 hover:bg-stone-100 hover:text-stone-900",
 };
 
 export const buttonSizes: Record<ButtonSize, string> = {
