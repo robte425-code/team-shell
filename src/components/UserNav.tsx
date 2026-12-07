@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import type { ElementType } from "react";
 import type { UserNavLink } from "../nav-config";
 import { chimeReady, claimChime, menuChimeFor, playChime, unlockChime } from "../chime";
+import { MENU_POLL_ACTIVE_MS, menuPollDelay, PAGE_USE_EVENTS } from "../idle-poll";
 import {
   MESSAGES_NAV_KEY,
   MESSAGES_UNREAD_API_PATH,
@@ -63,12 +64,12 @@ const unreadMessagesClass =
 /** Window event the Messages app fires with its own count ({ detail: number }), so its badge moves at once. */
 export const MESSAGES_UNREAD_EVENT = "team:messages-unread";
 
-const MESSAGES_POLL_MS = 30 * 1000;
-
 /**
  * Unread messages for the Messages link: asked of this app's /api/messages-unread on load,
- * every 30 seconds (browsers slow this to about once a minute in a background tab), and when
- * the tab comes back into view. An app without the route simply shows no count.
+ * every 30 seconds while the page is in use, every minute in a background tab or after 5
+ * untouched minutes, and not at all after 15 untouched minutes (see menuPollDelay). Coming
+ * back to the tab, or using the page again after a slow spell, asks at once. An app without
+ * the route simply shows no count.
  *
  * With `chime`, a newer unread message than the last answer plays the Messages chime, when
  * Messages says it's on for this person (their setting, and not in their quiet hours).
@@ -87,6 +88,25 @@ function useMessagesUnread(enabled: boolean, refreshKey?: string, chime = false)
     const unlock = () => {
       if (wanted) unlockChime();
     };
+    let timer: number | undefined;
+    let lastUsed = Date.now();
+    let lastAsked = 0;
+    // The wait before the next ask; null while waiting for the page to be used again.
+    let waiting: number | null = 0;
+    const schedule = (ms: number) => {
+      window.clearTimeout(timer);
+      waiting = ms;
+      timer = window.setTimeout(tick, ms);
+    };
+    const tick = () => {
+      lastAsked = Date.now();
+      load();
+      const ms = menuPollDelay(document.visibilityState === "hidden", Date.now() - lastUsed);
+      if (ms === null) {
+        window.clearTimeout(timer);
+        waiting = null;
+      } else schedule(ms);
+    };
     const load = () => {
       fetch(MESSAGES_UNREAD_API_PATH, { credentials: "same-origin", cache: "no-store" })
         .then((r) => (r.ok ? r.json() : null))
@@ -103,7 +123,20 @@ function useMessagesUnread(enabled: boolean, refreshKey?: string, chime = false)
         .catch(() => undefined);
     };
     const onVisible = () => {
-      if (document.visibilityState === "visible") load();
+      if (document.visibilityState === "visible") tick();
+    };
+    // Using the page after a slow spell or a stop: back to the usual pace, asking now if the
+    // last ask is that old (coming back to a tab also fires visibilitychange, which just asked).
+    const onUse = () => {
+      lastUsed = Date.now();
+      if (document.visibilityState !== "visible" || waiting === MENU_POLL_ACTIVE_MS) return;
+      const since = Date.now() - lastAsked;
+      if (since >= MENU_POLL_ACTIVE_MS) tick();
+      else {
+        window.clearTimeout(timer);
+        waiting = MENU_POLL_ACTIVE_MS;
+        timer = window.setTimeout(tick, MENU_POLL_ACTIVE_MS - since);
+      }
     };
     const onEvent = (e: Event) => {
       const n = Number((e as CustomEvent).detail);
@@ -111,14 +144,15 @@ function useMessagesUnread(enabled: boolean, refreshKey?: string, chime = false)
     };
     const gestures = ["pointerdown", "keydown", "touchstart"] as const;
     if (chime) for (const g of gestures) window.addEventListener(g, unlock, { passive: true });
-    load();
-    const timer = window.setInterval(load, MESSAGES_POLL_MS);
+    tick();
     document.addEventListener("visibilitychange", onVisible);
+    for (const e of PAGE_USE_EVENTS) window.addEventListener(e, onUse, { passive: true });
     window.addEventListener(MESSAGES_UNREAD_EVENT, onEvent);
     return () => {
       cancelled = true;
-      window.clearInterval(timer);
+      window.clearTimeout(timer);
       document.removeEventListener("visibilitychange", onVisible);
+      for (const e of PAGE_USE_EVENTS) window.removeEventListener(e, onUse);
       window.removeEventListener(MESSAGES_UNREAD_EVENT, onEvent);
       if (chime) for (const g of gestures) window.removeEventListener(g, unlock);
     };

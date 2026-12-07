@@ -102,7 +102,7 @@ Each app implements `GET/POST/DELETE /api/impersonate` and `GET /api/view-as-use
 
 ## The Messages badge
 
-Every app's menu has a **Messages** link (last). `UserNav` puts a red dot on it, like the Payroll pay-stub dot, when the person has unread messages (the count is in its tooltip): it asks the app's own `GET /api/messages-unread` on load, every 30 seconds (browsers slow this to about once a minute in a background tab), and when the tab comes back into view. Each app answers from the server with `fetchMessagesUnreadForEmail()`, which asks Messages' `GET /api/internal/unread` with `TEAM_INTERNAL_ACCESS_SECRET` (and needs `NEXT_PUBLIC_MESSAGES_URL`):
+Every app's menu has a **Messages** link (last). `UserNav` puts a red dot on it, like the Payroll pay-stub dot, when the person has unread messages (the count is in its tooltip): it asks the app's own `GET /api/messages-unread` on load, every 30 seconds while the page is in use, every minute in a background tab or after 5 untouched minutes, and not at all after 15 untouched minutes (no click, key, scroll or mouse move in the page; see `src/idle-poll.ts`). Coming back to the tab or using the page again asks at once. Each ask reaches Messages' database (and the app's sign-in check, which can ask HR's), and Neon only lets a database sleep after about five quiet minutes, so a tab left open overnight must stop asking. Each app answers from the server with `fetchMessagesUnreadForEmail()`, which asks Messages' `GET /api/internal/unread` with `TEAM_INTERNAL_ACCESS_SECRET` (and needs `NEXT_PUBLIC_MESSAGES_URL`):
 
 ```ts
 // app/api/messages-unread/route.ts → { unread, newest, chime }
