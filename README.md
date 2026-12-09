@@ -1,6 +1,6 @@
 # @team/shell
 
-The shared TEAM header: cross-app navigation, admin menus, the **View as…** (impersonation) UI, and the server helpers that talk to the other TEAM apps. Used by Updates, Messages, Requests, HR, Voc hotline and Payroll, so a menu change is made once here instead of in every app.
+The shared TEAM header: cross-app navigation, admin menus, the **View as…** (impersonation) UI, and the server helpers that talk to the other TEAM apps. Used by Updates, Messages, Requests, HR, Voc hotline, Payroll and SMS, so a menu change is made once here instead of in every app.
 
 ## Installing in a Next.js app
 
@@ -99,6 +99,10 @@ Install the package as above (no build step: the built file is committed), copy 
 | `@team/shell/dist/team-shell.js` | Prebuilt browser script for static pages (see above) |
 
 Each app implements `GET/POST/DELETE /api/impersonate` and `GET /api/view-as-users` itself, using the `team_impersonate` HttpOnly cookie. Impersonation is per app (per domain); it doesn't follow you across apps.
+
+## The SMS link
+
+SMS (appointment reminder texts to clients) is being built, so it's in the menu only for super admins: each app passes `{ showSms: isRealSuperAdmin && !impersonating }` as the last argument of its `…UserNav()` (the Payroll script uses the same rule as the Access hub). It comes after Messages and opens `${NEXT_PUBLIC_SMS_URL}/appointments` (default https://team-sms.vercel.app). The SMS app's own menu is `smsUserNav()`. To show SMS to everyone later, pass `showSms: true`.
 
 ## The Messages badge
 

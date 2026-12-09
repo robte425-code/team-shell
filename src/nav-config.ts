@@ -4,6 +4,7 @@ export const DEFAULT_VOC_HOTLINE_URL = "https://voc-hotline-nine.vercel.app";
 export const DEFAULT_HR_URL = "https://team-hr.vercel.app";
 export const DEFAULT_PAYROLL_URL = "https://team-payroll.vercel.app/my-leave.html";
 export const DEFAULT_MESSAGES_URL = "https://team-messages.vercel.app";
+export const DEFAULT_SMS_URL = "https://team-sms.vercel.app";
 
 export const PAYROLL_NAV_KEY = "payroll";
 export const PAYROLL_UNREAD_API_PATH = "/api/payroll-unread";
@@ -43,6 +44,7 @@ export function teamUrls(env: NodeJS.ProcessEnv = process.env) {
     hr: env.NEXT_PUBLIC_HR_URL || DEFAULT_HR_URL,
     payroll: env.NEXT_PUBLIC_PAYROLL_URL || DEFAULT_PAYROLL_URL,
     messages: env.NEXT_PUBLIC_MESSAGES_URL || DEFAULT_MESSAGES_URL,
+    sms: env.NEXT_PUBLIC_SMS_URL || DEFAULT_SMS_URL,
   };
 }
 
@@ -129,8 +131,20 @@ function messagesNavLink(env?: NodeJS.ProcessEnv): UserNavLink {
   return { kind: "external", href: teamUrls(env).messages, label: "Messages", navKey: MESSAGES_NAV_KEY };
 }
 
-/** Canonical user nav order: Dashboard → Requests → Phone book → Voc hotline → Payroll → HR → Messages */
-export function updatesUserNav(pathname: string, env?: NodeJS.ProcessEnv): UserNavLink[] {
+/**
+ * Who sees SMS in the menu. While SMS is being built it's for super admins only, so each app
+ * passes `showSms: isRealSuperAdmin && !impersonating`.
+ */
+export type UserNavOptions = { showSms?: boolean };
+
+/** The SMS link (appointment reminder texts), after Messages; only when `showSms`. */
+function smsNavLinks(env: NodeJS.ProcessEnv | undefined, options: UserNavOptions | undefined): UserNavLink[] {
+  if (!options?.showSms) return [];
+  return [{ kind: "external", href: `${teamUrls(env).sms.replace(/\/$/, "")}/appointments`, label: "SMS" }];
+}
+
+/** Canonical user nav order: Dashboard → Requests → Phone book → Voc hotline → Payroll → HR → Messages (→ SMS) */
+export function updatesUserNav(pathname: string, env?: NodeJS.ProcessEnv, options?: UserNavOptions): UserNavLink[] {
   const urls = teamUrls(env);
   return [
     dashboardNavLink(env, true),
@@ -145,10 +159,16 @@ export function updatesUserNav(pathname: string, env?: NodeJS.ProcessEnv): UserN
     { kind: "external", href: urls.payroll, label: "Payroll", navKey: PAYROLL_NAV_KEY },
     { kind: "external", href: urls.hr, label: "HR" },
     messagesNavLink(env),
+    ...smsNavLinks(env, options),
   ];
 }
 
-export function requestsUserNav(isAgent: boolean, pathname: string, env?: NodeJS.ProcessEnv): UserNavLink[] {
+export function requestsUserNav(
+  isAgent: boolean,
+  pathname: string,
+  env?: NodeJS.ProcessEnv,
+  options?: UserNavOptions
+): UserNavLink[] {
   const urls = teamUrls(env);
   return [
     dashboardNavLink(env, false),
@@ -169,10 +189,11 @@ export function requestsUserNav(isAgent: boolean, pathname: string, env?: NodeJS
     { kind: "external", href: urls.payroll, label: "Payroll", navKey: PAYROLL_NAV_KEY },
     { kind: "external", href: urls.hr, label: "HR" },
     messagesNavLink(env),
+    ...smsNavLinks(env, options),
   ];
 }
 
-export function hrUserNav(pathname: string, env?: NodeJS.ProcessEnv): UserNavLink[] {
+export function hrUserNav(pathname: string, env?: NodeJS.ProcessEnv, options?: UserNavOptions): UserNavLink[] {
   const urls = teamUrls(env);
   return [
     dashboardNavLink(env, false),
@@ -187,10 +208,11 @@ export function hrUserNav(pathname: string, env?: NodeJS.ProcessEnv): UserNavLin
       isActive: () => true,
     },
     messagesNavLink(env),
+    ...smsNavLinks(env, options),
   ];
 }
 
-export function vocHotlineUserNav(pathname: string, env?: NodeJS.ProcessEnv): UserNavLink[] {
+export function vocHotlineUserNav(pathname: string, env?: NodeJS.ProcessEnv, options?: UserNavOptions): UserNavLink[] {
   const urls = teamUrls(env);
   return [
     dashboardNavLink(env, false),
@@ -205,11 +227,12 @@ export function vocHotlineUserNav(pathname: string, env?: NodeJS.ProcessEnv): Us
     { kind: "external", href: urls.payroll, label: "Payroll", navKey: PAYROLL_NAV_KEY },
     { kind: "external", href: urls.hr, label: "HR" },
     messagesNavLink(env),
+    ...smsNavLinks(env, options),
   ];
 }
 
 /** Payroll's own pages are static HTML; its home is My time off. */
-export function payrollUserNav(pathname: string, env?: NodeJS.ProcessEnv): UserNavLink[] {
+export function payrollUserNav(pathname: string, env?: NodeJS.ProcessEnv, options?: UserNavOptions): UserNavLink[] {
   const urls = teamUrls(env);
   return [
     dashboardNavLink(env, false),
@@ -225,11 +248,12 @@ export function payrollUserNav(pathname: string, env?: NodeJS.ProcessEnv): UserN
     },
     { kind: "external", href: urls.hr, label: "HR" },
     messagesNavLink(env),
+    ...smsNavLinks(env, options),
   ];
 }
 
 /** The Messages app: its own link is internal. */
-export function messagesUserNav(pathname: string, env?: NodeJS.ProcessEnv): UserNavLink[] {
+export function messagesUserNav(pathname: string, env?: NodeJS.ProcessEnv, options?: UserNavOptions): UserNavLink[] {
   const urls = teamUrls(env);
   return [
     dashboardNavLink(env, false),
@@ -245,6 +269,22 @@ export function messagesUserNav(pathname: string, env?: NodeJS.ProcessEnv): User
       isActive: (p) => p === "/" || p.startsWith("/c/"),
       navKey: MESSAGES_NAV_KEY,
     },
+    ...smsNavLinks(env, options),
+  ];
+}
+
+/** The SMS app: every link external but its own, which is always shown there. */
+export function smsUserNav(pathname: string, env?: NodeJS.ProcessEnv): UserNavLink[] {
+  const urls = teamUrls(env);
+  return [
+    dashboardNavLink(env, false),
+    { kind: "external", href: urls.requests, label: "Requests" },
+    { kind: "external", href: `${urls.updates.replace(/\/$/, "")}/phone-book`, label: "Phone book" },
+    { kind: "external", href: urls.vocHotline, label: "Voc hotline" },
+    { kind: "external", href: urls.payroll, label: "Payroll", navKey: PAYROLL_NAV_KEY },
+    { kind: "external", href: urls.hr, label: "HR" },
+    messagesNavLink(env),
+    { kind: "internal", href: "/appointments", label: "SMS", isActive: () => true },
   ];
 }
 

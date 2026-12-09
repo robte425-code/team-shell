@@ -201,7 +201,7 @@ function Shell({
       LinkComponent="a"
       pathname={window.location.pathname}
       adminPathname={adminPathname}
-      links={payrollUserNav(window.location.pathname, ENV)}
+      links={payrollUserNav(window.location.pathname, ENV, { showSms: s.includePlatformHub })}
       refreshKey={String(s.badgeKey)}
       adminSections={s.adminVisible ? sections : []}
       user={{ name: s.userName, email: s.userEmail, roleLabel: s.userRole }}
