@@ -16,7 +16,8 @@ export interface ViewAsUser {
 export interface ImpersonationStatus {
   canImpersonate: boolean;
   impersonating: boolean;
-  real: { email: string; name: string; isSuperAdmin?: boolean };
+  /** `canUseSms`: may use SMS (super admin or SMS pilot); apps that don't send it show SMS to super admins only. */
+  real: { email: string; name: string; isSuperAdmin?: boolean; canUseSms?: boolean };
   effective: { email: string; name: string; role: string };
   target: { email: string; name: string } | null;
 }

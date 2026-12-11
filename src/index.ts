@@ -14,5 +14,5 @@ export {
 export { TeamHeader, type TeamHeaderUser } from "./components/TeamHeader";
 export { MESSAGES_UNREAD_EVENT, UserNav } from "./components/UserNav";
 export { fetchPayrollUnreadForEmail, type PayrollUnreadStatus } from "./payroll-unread-server";
-export { isSuperAdminEmailRemote } from "./super-admin-server";
+export { isSuperAdminEmailRemote, teamAccessRemote, parseTeamAccess, type TeamAccess } from "./super-admin-server";
 export { fetchMessagesUnreadForEmail, type MessagesUnreadStatus } from "./messages-unread-server";

@@ -102,7 +102,7 @@ Each app implements `GET/POST/DELETE /api/impersonate` and `GET /api/view-as-use
 
 ## The SMS link
 
-SMS (appointment reminder texts to clients) is being built, so it's in the menu only for super admins: each app passes `{ showSms: isRealSuperAdmin && !impersonating }` as the last argument of its `…UserNav()` (the Payroll script uses the same rule as the Access hub). It comes after Messages and opens `${NEXT_PUBLIC_SMS_URL}/appointments` (default https://team-sms.vercel.app). The SMS app's own menu is `smsUserNav()`. To show SMS to everyone later, pass `showSms: true`.
+SMS (texts to clients) is for super admins and the people on the Access hub's **SMS** pilot list. Each app asks Updates once with `teamAccessRemote(realEmail)`, which returns `{ superAdmin, sms }` from the same `/api/internal/is-super-admin` call `isSuperAdminEmailRemote` makes, and passes `{ showSms: access.sms && !impersonating }` as the last argument of its `…UserNav()`. The Payroll script takes `canUseSms` in its my-leave meta and in `real` of the impersonate status (without it, super admins only). An Updates that doesn't send `sms` yet counts super admins only. The link comes after Messages and opens `${NEXT_PUBLIC_SMS_URL}/appointments` (default https://team-sms.vercel.app). The SMS app's own menu is `smsUserNav()`. To show SMS to everyone later, pass `showSms: true`.
 
 ## The Messages badge
 

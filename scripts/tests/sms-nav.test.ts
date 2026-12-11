@@ -41,3 +41,13 @@ assert.equal(
 );
 
 console.log("sms nav: ok");
+
+// The Payroll script's rule: SMS for pilot users and super admins, never while viewing as someone.
+import { smsLinkVisible } from "../../src/nav-config";
+assert.equal(smsLinkVisible({ isRealSuperAdmin: false, canUseSms: true, impersonating: false }), true, "pilot user");
+assert.equal(smsLinkVisible({ isRealSuperAdmin: true, impersonating: false }), true, "super admin, app doesn't say");
+assert.equal(smsLinkVisible({ isRealSuperAdmin: true, canUseSms: false, impersonating: false }), true, "super admins always");
+assert.equal(smsLinkVisible({ isRealSuperAdmin: false, impersonating: false }), false, "app doesn't say: super admins only");
+assert.equal(smsLinkVisible({ isRealSuperAdmin: false, canUseSms: false, impersonating: false }), false);
+assert.equal(smsLinkVisible({ isRealSuperAdmin: true, canUseSms: true, impersonating: true }), false, "never while viewing as");
+console.log("sms link rule: ok");

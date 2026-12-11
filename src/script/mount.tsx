@@ -21,7 +21,7 @@ import { ImpersonationBanner } from "../components/ImpersonationBanner";
 import { TeamHeader } from "../components/TeamHeader";
 import type { ViewAsChange } from "../components/ViewAsDropdown";
 import type { ImpersonationStatus, ViewAsUser } from "../impersonation/constants";
-import { payrollAdminSections, payrollUserNav, teamUrls } from "../nav-config";
+import { payrollAdminSections, payrollUserNav, smsLinkVisible, teamUrls } from "../nav-config";
 import { SCHEME_STYLE_ID, schemeCss } from "../appearance";
 
 /** Replaced at build time with the contents of styles/team-shell.css. */
@@ -51,6 +51,8 @@ export type MountOptions = {
 export type MyLeaveMeta = {
   isAdmin?: boolean;
   isSuperAdmin?: boolean;
+  /** May use SMS: a super admin or on the SMS pilot list (teamAccessRemote(...).sms). */
+  canUseSms?: boolean;
   effectiveIsAdmin?: boolean;
   impersonating?: boolean;
   employeeId?: string | number | null;
@@ -81,6 +83,8 @@ type ShellState = {
   adminVisible: boolean;
   includeAppAdmin: boolean;
   includePlatformHub: boolean;
+  /** The SMS link in the menu: super admins and SMS pilot users, not while viewing as someone. */
+  showSms: boolean;
   impersonating: boolean;
   realName: string;
   realEmail: string;
@@ -201,7 +205,7 @@ function Shell({
       LinkComponent="a"
       pathname={window.location.pathname}
       adminPathname={adminPathname}
-      links={payrollUserNav(window.location.pathname, ENV, { showSms: s.includePlatformHub })}
+      links={payrollUserNav(window.location.pathname, ENV, { showSms: s.showSms })}
       refreshKey={String(s.badgeKey)}
       adminSections={s.adminVisible ? sections : []}
       user={{ name: s.userName, email: s.userEmail, roleLabel: s.userRole }}
@@ -238,6 +242,7 @@ function mount(options: MountOptions = {}): ShellController | null {
     adminVisible: false,
     includeAppAdmin: true,
     includePlatformHub: false,
+    showSms: false,
     impersonating: false,
     realName: "Yourself",
     realEmail: "",
@@ -250,12 +255,19 @@ function mount(options: MountOptions = {}): ShellController | null {
     badgeKey: 0,
   });
 
-  function applyAdminNavAccess(a: { effectiveIsAdmin: boolean; isRealSuperAdmin: boolean; impersonating: boolean }) {
+  function applyAdminNavAccess(a: {
+    effectiveIsAdmin: boolean;
+    isRealSuperAdmin: boolean;
+    impersonating: boolean;
+    /** May use SMS (super admin or SMS pilot). An app that doesn't send it: super admins only. */
+    canUseSms?: boolean;
+  }) {
     const includeAppAdmin = Boolean(a.effectiveIsAdmin);
     const includePlatformHub = Boolean(a.isRealSuperAdmin && !a.impersonating);
     store.set({
       includeAppAdmin,
       includePlatformHub,
+      showSms: smsLinkVisible(a),
       adminVisible: adminNavAllowed && (includeAppAdmin || includePlatformHub),
     });
   }
@@ -311,6 +323,7 @@ function mount(options: MountOptions = {}): ShellController | null {
         effectiveIsAdmin: Boolean(data.effectiveIsAdmin),
         isRealSuperAdmin: Boolean(data.isSuperAdmin),
         impersonating: Boolean(data.impersonating),
+        canUseSms: data.canUseSms,
       });
       const impersonating = Boolean(data.impersonating && data.employeeId);
       store.set({
@@ -344,6 +357,7 @@ function mount(options: MountOptions = {}): ShellController | null {
           effectiveIsAdmin: status.effective?.role === "admin",
           isRealSuperAdmin: Boolean(status.real?.isSuperAdmin),
           impersonating: Boolean(status.impersonating),
+          canUseSms: status.real?.canUseSms,
         });
         updateBanner(
           status.impersonating && status.target
