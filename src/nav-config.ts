@@ -132,8 +132,8 @@ function messagesNavLink(env?: NodeJS.ProcessEnv): UserNavLink {
 }
 
 /**
- * Who sees SMS in the menu. While SMS is being built it's for super admins only, so each app
- * passes `showSms: isRealSuperAdmin && !impersonating`.
+ * Who sees SMS in the menu: super admins and the Access hub's SMS pilot list. Each app asks
+ * `teamAccessRemote(realEmail)` and passes `showSms: access.sms && !impersonating`.
  */
 export type UserNavOptions = { showSms?: boolean };
 
