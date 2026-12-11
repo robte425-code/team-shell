@@ -74,6 +74,9 @@ async function main() {
       "https://updates.example.com/api/internal/is-super-admin?email=pat%40example.com",
     );
     assert.deepEqual(await teamAccessRemote("", env()), none, "no email");
+    const changed = await teamAccessRemote("", env());
+    changed.sms = true;
+    assert.deepEqual(await teamAccessRemote("", env()), none, "a caller changing one answer doesn't change the next");
     assert.deepEqual(
       await teamAccessRemote(
         "pat@example.com",

@@ -7,7 +7,7 @@ import { INTERNAL_FETCH_TIMEOUT_MS, internalAppOrigin } from "./internal-urls";
  */
 export type TeamAccess = { superAdmin: boolean; sms: boolean };
 
-const NO_ACCESS: TeamAccess = { superAdmin: false, sms: false };
+const NO_ACCESS: Readonly<TeamAccess> = Object.freeze({ superAdmin: false, sms: false });
 
 /** Reads Updates' answer. An Updates that predates the SMS list sends no `sms`: super admins only, as before. */
 export function parseTeamAccess(data: unknown): TeamAccess {
@@ -23,11 +23,11 @@ export async function teamAccessRemote(
   env: NodeJS.ProcessEnv = process.env
 ): Promise<TeamAccess> {
   const normalized = email?.trim().toLowerCase();
-  if (!normalized) return NO_ACCESS;
+  if (!normalized) return { ...NO_ACCESS };
   const secret = env.TEAM_INTERNAL_ACCESS_SECRET?.trim();
-  if (!secret) return NO_ACCESS;
+  if (!secret) return { ...NO_ACCESS };
   const updatesBase = internalAppOrigin("updates", env);
-  if (!updatesBase) return NO_ACCESS;
+  if (!updatesBase) return { ...NO_ACCESS };
   try {
     const url = `${updatesBase}/api/internal/is-super-admin?email=${encodeURIComponent(normalized)}`;
     const res = await fetch(url, {
@@ -35,10 +35,10 @@ export async function teamAccessRemote(
       cache: "no-store",
       signal: AbortSignal.timeout(INTERNAL_FETCH_TIMEOUT_MS),
     });
-    if (!res.ok) return NO_ACCESS;
+    if (!res.ok) return { ...NO_ACCESS };
     return parseTeamAccess(await res.json());
   } catch {
-    return NO_ACCESS;
+    return { ...NO_ACCESS };
   }
 }
 

@@ -137,6 +137,14 @@ function messagesNavLink(env?: NodeJS.ProcessEnv): UserNavLink {
  */
 export type UserNavOptions = { showSms?: boolean };
 
+/**
+ * The Payroll script's rule for the SMS link: the real person may use SMS (`canUseSms`, or a
+ * super admin when the app doesn't say), and never while viewing as someone.
+ */
+export function smsLinkVisible(a: { isRealSuperAdmin: boolean; canUseSms?: boolean; impersonating: boolean }): boolean {
+  return (a.canUseSms === true || a.isRealSuperAdmin) && !a.impersonating;
+}
+
 /** The SMS link (appointment reminder texts), after Messages; only when `showSms`. */
 function smsNavLinks(env: NodeJS.ProcessEnv | undefined, options: UserNavOptions | undefined): UserNavLink[] {
   if (!options?.showSms) return [];

@@ -21,7 +21,7 @@ import { ImpersonationBanner } from "../components/ImpersonationBanner";
 import { TeamHeader } from "../components/TeamHeader";
 import type { ViewAsChange } from "../components/ViewAsDropdown";
 import type { ImpersonationStatus, ViewAsUser } from "../impersonation/constants";
-import { payrollAdminSections, payrollUserNav, teamUrls } from "../nav-config";
+import { payrollAdminSections, payrollUserNav, smsLinkVisible, teamUrls } from "../nav-config";
 import { SCHEME_STYLE_ID, schemeCss } from "../appearance";
 
 /** Replaced at build time with the contents of styles/team-shell.css. */
@@ -264,11 +264,10 @@ function mount(options: MountOptions = {}): ShellController | null {
   }) {
     const includeAppAdmin = Boolean(a.effectiveIsAdmin);
     const includePlatformHub = Boolean(a.isRealSuperAdmin && !a.impersonating);
-    const canUseSms = a.canUseSms === true || a.isRealSuperAdmin;
     store.set({
       includeAppAdmin,
       includePlatformHub,
-      showSms: Boolean(canUseSms && !a.impersonating),
+      showSms: smsLinkVisible(a),
       adminVisible: adminNavAllowed && (includeAppAdmin || includePlatformHub),
     });
   }
