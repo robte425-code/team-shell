@@ -53,5 +53,6 @@ assert.equal(smsLinkVisible({ isRealSuperAdmin: false, canUseSms: false, imperso
 assert.equal(smsLinkVisible({ isRealSuperAdmin: true, canUseSms: true, impersonating: true, viewedCanUseSms: true }), true, "viewing as a pilot user");
 assert.equal(smsLinkVisible({ isRealSuperAdmin: true, canUseSms: true, impersonating: true, viewedCanUseSms: false }), false, "viewing as someone without SMS");
 assert.equal(smsLinkVisible({ isRealSuperAdmin: true, canUseSms: true, impersonating: true }), false, "app doesn't say: no link while viewing as");
-assert.equal(smsLinkVisible({ isRealSuperAdmin: false, canUseSms: false, impersonating: true, viewedCanUseSms: true }), true, "the viewer's own access doesn't matter");
+assert.equal(smsLinkVisible({ isRealSuperAdmin: false, canUseSms: false, impersonating: true, viewedCanUseSms: true }), false, "the link opens SMS as you: you must be able to use it too");
+assert.equal(smsLinkVisible({ isRealSuperAdmin: false, canUseSms: true, impersonating: true, viewedCanUseSms: true }), true, "a pilot user viewing as a pilot user");
 console.log("sms link rule: ok");
