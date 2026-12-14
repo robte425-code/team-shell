@@ -42,12 +42,16 @@ assert.equal(
 
 console.log("sms nav: ok");
 
-// The Payroll script's rule: SMS for pilot users and super admins, never while viewing as someone.
+// The SMS link rule: pilot users and super admins; while viewing as someone, that person's access.
 import { smsLinkVisible } from "../../src/nav-config";
 assert.equal(smsLinkVisible({ isRealSuperAdmin: false, canUseSms: true, impersonating: false }), true, "pilot user");
 assert.equal(smsLinkVisible({ isRealSuperAdmin: true, impersonating: false }), true, "super admin, app doesn't say");
 assert.equal(smsLinkVisible({ isRealSuperAdmin: true, canUseSms: false, impersonating: false }), true, "super admins always");
 assert.equal(smsLinkVisible({ isRealSuperAdmin: false, impersonating: false }), false, "app doesn't say: super admins only");
 assert.equal(smsLinkVisible({ isRealSuperAdmin: false, canUseSms: false, impersonating: false }), false);
-assert.equal(smsLinkVisible({ isRealSuperAdmin: true, canUseSms: true, impersonating: true }), false, "never while viewing as");
+// Viewing as someone: their menu, whatever the viewer's own access.
+assert.equal(smsLinkVisible({ isRealSuperAdmin: true, canUseSms: true, impersonating: true, viewedCanUseSms: true }), true, "viewing as a pilot user");
+assert.equal(smsLinkVisible({ isRealSuperAdmin: true, canUseSms: true, impersonating: true, viewedCanUseSms: false }), false, "viewing as someone without SMS");
+assert.equal(smsLinkVisible({ isRealSuperAdmin: true, canUseSms: true, impersonating: true }), false, "app doesn't say: no link while viewing as");
+assert.equal(smsLinkVisible({ isRealSuperAdmin: false, canUseSms: false, impersonating: true, viewedCanUseSms: true }), true, "the viewer's own access doesn't matter");
 console.log("sms link rule: ok");

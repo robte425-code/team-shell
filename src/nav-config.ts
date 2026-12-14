@@ -133,16 +133,24 @@ function messagesNavLink(env?: NodeJS.ProcessEnv): UserNavLink {
 
 /**
  * Who sees SMS in the menu: super admins and the Access hub's SMS pilot list. Each app asks
- * `teamAccessRemote(realEmail)` and passes `showSms: access.sms && !impersonating`.
+ * `teamAccessRemote(email)` and passes `showSms`: while viewing as someone, that person's access
+ * (their menu, as they see it); otherwise the signed-in person's.
  */
 export type UserNavOptions = { showSms?: boolean };
 
 /**
- * The Payroll script's rule for the SMS link: the real person may use SMS (`canUseSms`, or a
- * super admin when the app doesn't say), and never while viewing as someone.
+ * The rule for the SMS link. Signed in as yourself: you may use SMS (`canUseSms`, or a super admin
+ * when the app doesn't say). Viewing as someone: what they'd see, `viewedCanUseSms` (no link when
+ * the app doesn't say).
  */
-export function smsLinkVisible(a: { isRealSuperAdmin: boolean; canUseSms?: boolean; impersonating: boolean }): boolean {
-  return (a.canUseSms === true || a.isRealSuperAdmin) && !a.impersonating;
+export function smsLinkVisible(a: {
+  isRealSuperAdmin: boolean;
+  canUseSms?: boolean;
+  impersonating: boolean;
+  viewedCanUseSms?: boolean;
+}): boolean {
+  if (a.impersonating) return a.viewedCanUseSms === true;
+  return a.canUseSms === true || a.isRealSuperAdmin;
 }
 
 /** The SMS link (appointment reminder texts), after Messages; only when `showSms`. */

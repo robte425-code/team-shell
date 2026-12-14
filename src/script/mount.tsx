@@ -53,6 +53,8 @@ export type MyLeaveMeta = {
   isSuperAdmin?: boolean;
   /** May use SMS: a super admin or on the SMS pilot list (teamAccessRemote(...).sms). */
   canUseSms?: boolean;
+  /** While viewing as someone: whether that person may use SMS, so the menu shows what they see. */
+  employeeCanUseSms?: boolean;
   effectiveIsAdmin?: boolean;
   impersonating?: boolean;
   employeeId?: string | number | null;
@@ -261,6 +263,8 @@ function mount(options: MountOptions = {}): ShellController | null {
     impersonating: boolean;
     /** May use SMS (super admin or SMS pilot). An app that doesn't send it: super admins only. */
     canUseSms?: boolean;
+    /** While viewing as someone: whether they may use SMS. An app that doesn't send it: no link. */
+    viewedCanUseSms?: boolean;
   }) {
     const includeAppAdmin = Boolean(a.effectiveIsAdmin);
     const includePlatformHub = Boolean(a.isRealSuperAdmin && !a.impersonating);
@@ -324,6 +328,7 @@ function mount(options: MountOptions = {}): ShellController | null {
         isRealSuperAdmin: Boolean(data.isSuperAdmin),
         impersonating: Boolean(data.impersonating),
         canUseSms: data.canUseSms,
+        viewedCanUseSms: data.employeeCanUseSms,
       });
       const impersonating = Boolean(data.impersonating && data.employeeId);
       store.set({
@@ -358,6 +363,7 @@ function mount(options: MountOptions = {}): ShellController | null {
           isRealSuperAdmin: Boolean(status.real?.isSuperAdmin),
           impersonating: Boolean(status.impersonating),
           canUseSms: status.real?.canUseSms,
+          viewedCanUseSms: status.target?.canUseSms,
         });
         updateBanner(
           status.impersonating && status.target
