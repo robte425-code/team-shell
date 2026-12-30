@@ -90,6 +90,7 @@ Install the package as above (no build step: the built file is committed), copy 
 | `@team/shell/super-admin-server` | Server-side super-admin check against Updates |
 | `@team/shell/payroll-unread-server` | Server-side unread pay-stub check against Payroll |
 | `@team/shell/messages-unread-server` | Server-side unread message count from Messages (see below) |
+| `@team/shell/sms-unread-server` | Server-side count of new texts from SMS (see below) |
 | `@team/shell/active-staff` | Server-side `onlyActiveStaff()` / `fetchActiveEmails()` / `isActiveStaffEmail()`: who HR lists as active, for View as and for sign-in with an address outside the TEAM domains; `avatarColorsByEmail()`: everyone's circle color (see below) |
 | `@team/shell/avatar-colors` | Browser side of circle colors: `useAvatarColor(email)`, `loadAvatarColors()`, `avatarColorFor(email)`, `setAvatarColor()` (also exported from `@team/shell/ui`) |
 | `@team/shell/team-sign-in-server` | Server-side one sign-in for all apps: sign-out record with HR, ending sessions signed out elsewhere, Microsoft sign-out URL (see below) |
@@ -121,6 +122,15 @@ export async function GET() {
 An app without the route shows no count. The Messages app itself fires `MESSAGES_UNREAD_EVENT` on `window` with its count so the badge changes as soon as messages are read.
 
 **The chime.** When an answer's `newest` (the newest unread message's id) is newer than the last answer's, and Messages says `chime: true` (the person's choice in Messages → Notification settings, and not in their quiet hours), the menu plays the Messages chime (`@team/shell/chime`). It doesn't play on the first answer after a page loads, plays once per message across the app's tabs, and waits for the first click or key press (browsers allow sound only after one). `TeamHeader` turns it off while viewing as someone (`chime` prop; the Payroll script passes it). The Messages app answers its own route without `chime`, since its page plays the chime itself.
+
+## The SMS dot
+
+The **SMS** link gets the same red dot when the person has new texts: a client's reply they haven't opened, or a text to one of their clients that went out on its own (a reminder, a planned text) or didn't arrive. `UserNav` asks the app's own `GET /api/sms-unread`, at the same pace as Messages, and only when it shows the SMS link. Each app answers with `fetchSmsUnreadForEmail()`, for the same person as `/api/messages-unread`; it asks SMS' `GET /api/internal/unread` with `TEAM_INTERNAL_ACCESS_SECRET` and needs `NEXT_PUBLIC_SMS_URL` (no default: see `internalAppOrigin()`). Without the route or the URL there's no dot. SMS fires `SMS_UNREAD_EVENT` when texts are seen, and the menu fires it with each answer, so SMS' Texts and replies tab matches the menu. There's no chime: a reply already sends a Messages DM, which has one.
+
+```ts
+// app/api/sms-unread/route.ts → { unread }
+import { fetchSmsUnreadForEmail } from "@team/shell/sms-unread-server";
+```
 
 ## Server helpers for the other apps
 

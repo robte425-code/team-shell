@@ -13,6 +13,10 @@ export const MESSAGES_NAV_KEY = "messages";
 /** Each app answers this with { unread } for the signed-in person (see messages-unread-server). */
 export const MESSAGES_UNREAD_API_PATH = "/api/messages-unread";
 
+export const SMS_NAV_KEY = "sms";
+/** Each app answers this with { unread } for the signed-in person (see sms-unread-server). */
+export const SMS_UNREAD_API_PATH = "/api/sms-unread";
+
 export type UserNavLink =
   | {
       kind: "internal";
@@ -157,7 +161,7 @@ export function smsLinkVisible(a: {
 /** The SMS link (appointment reminder texts), after Messages; only when `showSms`. */
 function smsNavLinks(env: NodeJS.ProcessEnv | undefined, options: UserNavOptions | undefined): UserNavLink[] {
   if (!options?.showSms) return [];
-  return [{ kind: "external", href: `${teamUrls(env).sms.replace(/\/$/, "")}/appointments`, label: "SMS" }];
+  return [{ kind: "external", href: `${teamUrls(env).sms.replace(/\/$/, "")}/appointments`, label: "SMS", navKey: SMS_NAV_KEY }];
 }
 
 /** Canonical user nav order: Dashboard → Requests → Phone book → Voc hotline → Payroll → HR → Messages (→ SMS) */
@@ -301,7 +305,7 @@ export function smsUserNav(pathname: string, env?: NodeJS.ProcessEnv): UserNavLi
     { kind: "external", href: urls.payroll, label: "Payroll", navKey: PAYROLL_NAV_KEY },
     { kind: "external", href: urls.hr, label: "HR" },
     messagesNavLink(env),
-    { kind: "internal", href: "/appointments", label: "SMS", isActive: () => true },
+    { kind: "internal", href: "/appointments", label: "SMS", isActive: () => true, navKey: SMS_NAV_KEY },
   ];
 }
 

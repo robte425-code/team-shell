@@ -1,4 +1,4 @@
-export type TeamAppId = "updates" | "requests" | "vocHotline" | "hr" | "payroll" | "messages";
+export type TeamAppId = "updates" | "requests" | "vocHotline" | "hr" | "payroll" | "messages" | "sms";
 
 const URL_ENV: Record<TeamAppId, string> = {
   updates: "NEXT_PUBLIC_UPDATES_URL",
@@ -7,6 +7,7 @@ const URL_ENV: Record<TeamAppId, string> = {
   hr: "NEXT_PUBLIC_HR_URL",
   payroll: "NEXT_PUBLIC_PAYROLL_URL",
   messages: "NEXT_PUBLIC_MESSAGES_URL",
+  sms: "NEXT_PUBLIC_SMS_URL",
 };
 
 const warned = new Set<TeamAppId>();
