@@ -10,6 +10,8 @@ import {
   MESSAGES_UNREAD_API_PATH,
   PAYROLL_NAV_KEY,
   PAYROLL_UNREAD_API_PATH,
+  SMS_NAV_KEY,
+  SMS_UNREAD_API_PATH,
 } from "../nav-config";
 
 const LINK_CLASS = {
@@ -57,7 +59,7 @@ function usePayrollUnread(refreshKey?: string) {
   return { hasUnread, title };
 }
 
-/** Like the Payroll pay-stub dot, in red: there are unread messages (the count is in the tooltip). */
+/** Like the Payroll pay-stub dot, in red: unread messages, or new texts in SMS (the count is in the tooltip). */
 const unreadMessagesClass =
   "bg-red-50 text-red-900 ring-1 ring-inset ring-red-300 after:ml-1.5 after:inline-block after:h-2 after:w-2 after:rounded-full after:bg-red-600 after:align-middle";
 
@@ -65,7 +67,18 @@ const unreadMessagesClass =
 export const MESSAGES_UNREAD_EVENT = "team:messages-unread";
 
 /**
- * Unread messages for the Messages link: asked of this app's /api/messages-unread on load,
+ * The same for SMS' new texts. The menu also fires it with each answer it gets, so the SMS app's
+ * own Texts and replies tab shows its dot at the same moment as the menu.
+ */
+export const SMS_UNREAD_EVENT = "team:sms-unread";
+
+type UnreadSource = { path: string; event: string; announce?: boolean };
+const MESSAGES_SOURCE: UnreadSource = { path: MESSAGES_UNREAD_API_PATH, event: MESSAGES_UNREAD_EVENT };
+const SMS_SOURCE: UnreadSource = { path: SMS_UNREAD_API_PATH, event: SMS_UNREAD_EVENT, announce: true };
+
+/**
+ * The unread count for the Messages or SMS link: asked of this app's /api/messages-unread (or
+ * /api/sms-unread) on load,
  * every 30 seconds while the page is in use, every minute in a background tab or after 5
  * untouched minutes, and not at all after 15 untouched minutes (see menuPollDelay). Coming
  * back to the tab, or using the page again after a slow spell, asks at once. An app without
@@ -74,11 +87,14 @@ export const MESSAGES_UNREAD_EVENT = "team:messages-unread";
  * With `chime`, a newer unread message than the last answer plays the Messages chime, when
  * Messages says it's on for this person (their setting, and not in their quiet hours).
  */
-function useMessagesUnread(enabled: boolean, refreshKey?: string, chime = false) {
+function useUnreadCount({ path, event, announce }: UnreadSource, enabled: boolean, refreshKey?: string, chime = false) {
   const [unread, setUnread] = useState(0);
 
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled) {
+      setUnread(0);
+      return;
+    }
     let cancelled = false;
     // The newest unread message in the last answer; null until the first one (no chime on load).
     let newest: number | null = null;
@@ -107,13 +123,20 @@ function useMessagesUnread(enabled: boolean, refreshKey?: string, chime = false)
         waiting = null;
       } else schedule(ms);
     };
+    // Counts heard from the page: an answer asked for before one is older news, so it's dropped.
+    let heard = 0;
     const load = () => {
-      fetch(MESSAGES_UNREAD_API_PATH, { credentials: "same-origin", cache: "no-store" })
+      const before = heard;
+      fetch(path, { credentials: "same-origin", cache: "no-store" })
         .then((r) => (r.ok ? r.json() : null))
         .then((data) => {
           if (cancelled || !data) return;
           const n = Number(data.unread);
-          setUnread(Number.isFinite(n) && n > 0 ? Math.floor(n) : 0);
+          const count = Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
+          if (heard === before) {
+            setUnread(count);
+            if (announce) window.dispatchEvent(new CustomEvent(event, { detail: count }));
+          }
           wanted = data.chime === true;
           const chimed = menuChimeFor(newest, data);
           if (chime && chimed && chimeReady() && claimChime(chimed)) playChime();
@@ -140,6 +163,7 @@ function useMessagesUnread(enabled: boolean, refreshKey?: string, chime = false)
     };
     const onEvent = (e: Event) => {
       const n = Number((e as CustomEvent).detail);
+      heard += 1;
       if (Number.isFinite(n)) setUnread(Math.max(0, Math.floor(n)));
     };
     const gestures = ["pointerdown", "keydown", "touchstart"] as const;
@@ -147,16 +171,16 @@ function useMessagesUnread(enabled: boolean, refreshKey?: string, chime = false)
     tick();
     document.addEventListener("visibilitychange", onVisible);
     for (const e of PAGE_USE_EVENTS) window.addEventListener(e, onUse, { passive: true });
-    window.addEventListener(MESSAGES_UNREAD_EVENT, onEvent);
+    window.addEventListener(event, onEvent);
     return () => {
       cancelled = true;
       window.clearTimeout(timer);
       document.removeEventListener("visibilitychange", onVisible);
       for (const e of PAGE_USE_EVENTS) window.removeEventListener(e, onUse);
-      window.removeEventListener(MESSAGES_UNREAD_EVENT, onEvent);
+      window.removeEventListener(event, onEvent);
       if (chime) for (const g of gestures) window.removeEventListener(g, unlock);
     };
-  }, [enabled, refreshKey, chime]);
+  }, [path, event, announce, enabled, refreshKey, chime]);
 
   return unread;
 }
@@ -193,7 +217,9 @@ export function UserNav({
   const Link = LinkComponent as any;
   const payrollUnread = usePayrollUnread(refreshKey);
   const hasMessagesLink = links.some((l) => l.navKey === MESSAGES_NAV_KEY);
-  const messagesUnread = useMessagesUnread(hasMessagesLink, refreshKey, chime);
+  const messagesUnread = useUnreadCount(MESSAGES_SOURCE, hasMessagesLink, refreshKey, chime);
+  const hasSmsLink = links.some((l) => l.navKey === SMS_NAV_KEY);
+  const smsUnread = useUnreadCount(SMS_SOURCE, hasSmsLink, refreshKey);
   const plain = variant === "plain";
   const linkClass = LINK_CLASS[layout];
 
@@ -203,7 +229,8 @@ export function UserNav({
         const isPayroll = item.navKey === PAYROLL_NAV_KEY;
         const isMessages = item.navKey === MESSAGES_NAV_KEY;
         const payrollDot = isPayroll && payrollUnread.hasUnread;
-        const messageCount = isMessages ? messagesUnread : 0;
+        const isSms = item.navKey === SMS_NAV_KEY;
+        const messageCount = isMessages ? messagesUnread : isSms ? smsUnread : 0;
         const unreadClass = payrollDot
           ? plain
             ? "has-unread-paystub"
@@ -216,13 +243,13 @@ export function UserNav({
         const unreadTitle = payrollDot
           ? payrollUnread.title
           : messageCount > 0
-            ? `${messageCount} unread message${messageCount === 1 ? "" : "s"}`
+            ? `${messageCount} ${isSms ? "new text" : "unread message"}${messageCount === 1 ? "" : "s"}`
             : undefined;
         const label =
           messageCount > 0 ? (
             <>
               {item.label}
-              <span className="sr-only">{`, ${messageCount} unread`}</span>
+              <span className="sr-only">{`, ${messageCount} ${isSms ? "new" : "unread"}`}</span>
             </>
           ) : (
             item.label
